@@ -1,22 +1,71 @@
 import { pool } from '../../config/db';
 import type { IUser } from './auth.interface';
+import bcrypt from 'bcryptjs';
 
 const createUserIntoDB = async (payload: IUser) => {
   // console.log(req.body);
-  const { name, email, password, role } = payload;
+  const { name, email, password } = payload;
   // console.log('user create password:', password);
+
+  // Default role
+  const role = payload.role ?? 'attendee';
+
+  // Runtime role validation
+  if (!['attendee', 'organizer'].includes(role)) {
+    throw new Error('Invalid role! Use attendee or organizer.');
+  }
+
+  const hashPassword = await bcrypt.hash(password, 10);
+  // console.log(hashPassword);
 
   const result = await pool.query(
     `
     INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING *
     `,
-    [name, email, password, role],
+    [name, email, hashPassword, role],
   );
   // console.log(result);
+  delete result.rows[0].password;
 
   return result;
 };
 
+const loginUserIntoDB = async (payload: {
+  email: string;
+  password: string;
+}) => {
+  // check if the user exist -> Done
+  // check if the password match -> Done
+  // check the user status -> Done
+  // if pass all. Then generate jwt token -> Done
+
+  const { email, password } = payload;
+  const user = await pool.query(
+    `
+    SELECT * FROM users WHERE email = $1
+    `,
+    [email],
+  );
+  // console.log(user.rows[0]);
+
+  if (user.rowCount === 0) {
+    throw new Error('invalid credentials!!');
+  }
+
+  const matchPassword = await bcrypt.compare(password, user.rows[0].password);
+
+  if (!matchPassword) {
+    throw new Error('invalid credentials!!');
+  }
+
+  // checking the verified user is active or not.
+  if (!user.rows[0].is_active) {
+    throw new Error('Forbidden access!!');
+  }
+  
+};
+
 export const userService = {
   createUserIntoDB,
+  loginUserIntoDB,
 };

@@ -3,6 +3,8 @@ import { userController } from './auth.controller';
 
 const router = Router();
 
-router.post('/', userController.createUser);
+router.post('/signup', userController.createUser);
+
+router.post('/login', userController.loginUser);
 
 export const authRoute = router;
