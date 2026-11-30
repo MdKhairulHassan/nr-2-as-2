@@ -1,6 +1,8 @@
+import jwt from 'jsonwebtoken';
 import { pool } from '../../config/db';
 import type { IUser } from './auth.interface';
 import bcrypt from 'bcryptjs';
+import config from '../../config/env';
 
 const createUserIntoDB = async (payload: IUser) => {
   // console.log(req.body);
@@ -62,7 +64,21 @@ const loginUserIntoDB = async (payload: {
   if (!user.rows[0].is_active) {
     throw new Error('Forbidden access!!');
   }
-  
+
+  const jwtPayload = {
+    id: user.rows[0].id,
+    name: user.rows[0].name,
+    email: user.rows[0].email,
+    role: user.rows[0].role,
+    is_active: user.rows[0].is_active,
+  };
+
+  const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
+    expiresIn: '7d',
+  });
+
+  delete user.rows[0].password;
+  return { accessToken, user: user.rows[0] };
 };
 
 export const userService = {
