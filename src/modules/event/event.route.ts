@@ -5,7 +5,7 @@ import { USER_ROLE } from '../../middleware/middleware.interface';
 
 const router = Router();
 
-router.post('/', auth(), eventController.createEvent);
+router.post('/', auth(USER_ROLE.organizer), eventController.createEvent);
 router.get(
   '/',
   auth(USER_ROLE.attendee, USER_ROLE.organizer),

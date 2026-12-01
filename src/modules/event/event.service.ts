@@ -1,9 +1,8 @@
 import { pool } from '../../config/db';
 import type { IEvent } from './event.interface';
 
-const createEventIntoDB = async (payload: any) => {
+const createEventIntoDB = async (payload: any, id: string) => {
   const {
-    organizer_id,
     title,
     description,
     category,
@@ -17,7 +16,7 @@ const createEventIntoDB = async (payload: any) => {
     `
       SELECT * FROM users WHERE id = $1;
       `,
-    [organizer_id],
+    [id],
   );
 
   if (organizer.rowCount === 0) {
@@ -41,7 +40,7 @@ const createEventIntoDB = async (payload: any) => {
   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
   RETURNING *`,
     [
-      organizer_id,
+      id,
       title,
       description,
       category,
