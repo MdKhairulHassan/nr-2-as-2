@@ -28,6 +28,7 @@ const createUserIntoDB = async (payload: IUser) => {
   );
   // console.log(result);
   delete result.rows[0].password;
+  delete result.rows[0].is_active;
 
   return result;
 };
@@ -78,6 +79,9 @@ const loginUserIntoDB = async (payload: {
   });
 
   delete user.rows[0].password;
+  delete user.rows[0].is_active;
+  delete user.rows[0].created_at;
+  delete user.rows[0].updated_at;
   return { accessToken, user: user.rows[0] };
 };
 
