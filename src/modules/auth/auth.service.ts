@@ -3,6 +3,7 @@ import { pool } from '../../config/db';
 import type { IUser } from './auth.interface';
 import bcrypt from 'bcryptjs';
 import config from '../../config/env';
+import AppError from '../../utils/appError';
 
 const createUserIntoDB = async (payload: IUser) => {
   // console.log(req.body);
@@ -14,7 +15,7 @@ const createUserIntoDB = async (payload: IUser) => {
 
   // Runtime role validation
   if (!['attendee', 'organizer'].includes(role)) {
-    throw new Error('Invalid role! Use attendee or organizer.');
+    throw new AppError(400, 'Invalid role! Use attendee or organizer.');
   }
 
   // just catch and throw error. then handle code 23505 from controller catch error. no need to write this part of code
@@ -32,11 +33,11 @@ const createUserIntoDB = async (payload: IUser) => {
   // =================================================
   // Runtime validation
   if (!name || !email || !password) {
-    throw new Error('Name, email and password are required.');
+    throw new AppError(400, 'Name, email and password are required.');
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error('Invalid email address.');
+    throw new AppError(400, 'Invalid email address.');
   }
 
   const hashPassword = await bcrypt.hash(password, 10);
@@ -55,6 +56,10 @@ const createUserIntoDB = async (payload: IUser) => {
 
     return result;
   } catch (error: any) {
+    if (error.code === '23505') {
+      throw new AppError(409, 'Email already registered');
+    }
+
     // PostgreSQL unique violation will detect it. don't need to add condition here. Just pass throw error.
     // if (error.code === '23505') {
     //   throw new Error('Email already registered.');

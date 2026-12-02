@@ -10,7 +10,7 @@ import { eventRoute } from './modules/event/event.route';
 import { bookingsEventRoute } from './modules/booking_event/booking_event.route';
 import fs from 'fs';
 import logger from './middleware/logger';
-import globalErrorHandler from './middleware/globalErrorHandler';
+import globalErrorHandler from './utils/globalErrorHandler';
 import cors from 'cors';
 const app: Application = express();
 
