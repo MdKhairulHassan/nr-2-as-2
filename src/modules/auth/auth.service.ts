@@ -79,6 +79,15 @@ const loginUserIntoDB = async (payload: {
   // if pass all. Then generate jwt token -> Done
 
   const { email, password } = payload;
+
+  if (!email || !password) {
+    throw new AppError(400, 'email and password are required.');
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new AppError(400, 'Invalid email address.');
+  }
+
   const user = await pool.query(
     `
     SELECT * FROM users WHERE email = $1
@@ -88,18 +97,22 @@ const loginUserIntoDB = async (payload: {
   // console.log(user.rows[0]);
 
   if (user.rowCount === 0) {
-    throw new Error('invalid credentials!!');
+    throw new AppError(401, 'Invalid credentials!');
   }
 
   const matchPassword = await bcrypt.compare(password, user.rows[0].password);
 
+  if (user.rows[0].email !== email) {
+    throw new AppError(401, 'Invalid credentials!');
+  }
+
   if (!matchPassword) {
-    throw new Error('invalid credentials!!');
+    throw new AppError(401, 'Invalid credentials!');
   }
 
   // checking the verified user is active or not.
   if (!user.rows[0].is_active) {
-    throw new Error('Forbidden access!!');
+    throw new AppError(403, 'Forbidden access!!');
   }
 
   const jwtPayload = {
