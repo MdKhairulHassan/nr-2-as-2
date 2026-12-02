@@ -12,12 +12,37 @@ const createUser = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+    if (error.code === '23505') {
+      return sendResponse(res, {
+        statusCode: 409,
+        success: false,
+        message: 'Email already registered.',
+        data: null,
+      });
+    }
+
+    if (
+      error.message.includes('Invalid') ||
+      error.message.includes('required') ||
+      error.message.includes('Password')
+    ) {
+      return sendResponse(res, {
+        statusCode: 400,
+        success: false,
+        message: error.message,
+        data: null,
+      });
+    }
+
+    throw error;
   }
+  // catch (error: any) {
+  //   res.status(500).json({
+  //     success: false,
+  //     message: error?.message,
+  //     error: error,
+  //   });
+  // }
 };
 
 const loginUser = async (req: Request, res: Response) => {

@@ -17,20 +17,51 @@ const createUserIntoDB = async (payload: IUser) => {
     throw new Error('Invalid role! Use attendee or organizer.');
   }
 
+  // just catch and throw error. then handle code 23505 from controller catch error. no need to write this part of code
+  // const existingEmailData = await pool.query(
+  //   `
+  //   SELECT * FROM users WHERE email = $1
+  //   `,
+  //   [email],
+  // );
+
+  // if (existingEmailData.rows[0].email === email) {
+  //   throw new Error('Email already registered.');
+  // }
+
+  // =================================================
+  // Runtime validation
+  if (!name || !email || !password) {
+    throw new Error('Name, email and password are required.');
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Invalid email address.');
+  }
+
   const hashPassword = await bcrypt.hash(password, 10);
   // console.log(hashPassword);
 
-  const result = await pool.query(
-    `
-    INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING *
-    `,
-    [name, email, hashPassword, role],
-  );
-  // console.log(result);
-  delete result.rows[0].password;
-  delete result.rows[0].is_active;
+  try {
+    const result = await pool.query(
+      `
+      INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING *
+      `,
+      [name, email, hashPassword, role],
+    );
+    // console.log(result);
+    delete result.rows[0].password;
+    delete result.rows[0].is_active;
 
-  return result;
+    return result;
+  } catch (error: any) {
+    // PostgreSQL unique violation will detect it. don't need to add condition here. Just pass throw error.
+    // if (error.code === '23505') {
+    //   throw new Error('Email already registered.');
+    // }
+
+    throw error;
+  }
 };
 
 const loginUserIntoDB = async (payload: {

@@ -142,3 +142,79 @@ Method : GET | URL : /api/v1/events | Time: 1796166578298
 Method : GET | URL : /api/v1/events | Time: 1796166588614
 
 Method : POST | URL : /api/v1/events | Time: 1796166628467
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796206918992
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207077326
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207155892
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207324996
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207506301
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207774160
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207785281
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207798888
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207982693
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796207992353
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796208003013
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796209546190
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796209581315
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796209607505
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796209614363
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796209706991
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796209772665
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796209882533
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210451326
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210520401
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210546948
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210580328
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210593602
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210618527
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210697075
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210842118
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210849048
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210859000
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210880555
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210895519
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210910439
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210944584
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210950204
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210968013
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796210993681
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796211022272
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796211033424
+
+Method : POST | URL : /api/v1/auth/signup | Time: 1796211115263
