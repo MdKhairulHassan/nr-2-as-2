@@ -84,32 +84,62 @@ const getSingleEvent = async (req: Request, res: Response) => {
   // }
 };
 
+// const updateSingleEvent = async (req: Request, res: Response) => {
+//   // try {
+//     const { id } = req.params;
+
+//     const result = await eventService.updateEventFromDB(req.body, id as string);
+
+//     if (result.rowCount === 0) {
+//       return sendResponse(res, {
+//         statusCode: 404,
+//         success: false,
+//         message: 'Event not found',
+//       });
+//     }
+
+//     sendResponse(res, {
+//       statusCode: 200,
+//       success: true,
+//       message: 'Event updated successfully',
+//       data: result.rows[0],
+//     });
+//   // } catch (error: any) {
+//   //   res.status(500).json({
+//   //     success: false,
+//   //     message: error?.message,
+//   //     error: error,
+//   //   });
+//   // }
+// };
+
 const updateSingleEvent = async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
+  const { id } = req.params;
 
-    const result = await eventService.updateEventFromDB(req.body, id as string);
-
-    if (result.rowCount === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found!',
-        // data: result.rows[0],
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: 'Event updated successfully',
-      data: result.rows[0],
-    });
-  } catch (error: any) {
-    res.status(500).json({
+  if (typeof id !== 'string' || !/^[1-9]\d*$/.test(id)) {
+    return sendResponse(res, {
+      statusCode: 400,
       success: false,
-      message: error?.message,
-      error: error,
+      message: 'Invalid event ID',
     });
   }
+
+  const result = await eventService.updateEventFromDB(req.body, id);
+
+  if (result.rowCount === 0) {
+    return sendResponse(res, {
+      statusCode: 404,
+      success: false,
+      message: 'Event not found',
+    });
+  }
+
+  return sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Event updated successfully',
+    data: result.rows[0],
+  });
 };
 
 const deleteSingleEvent = async (req: Request, res: Response) => {

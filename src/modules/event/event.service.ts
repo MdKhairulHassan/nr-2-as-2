@@ -141,42 +141,165 @@ const getSingleEventFromDB = async (id: string) => {
       [id],
     );
     return result;
-  } catch (error) {
+  } catch (error: any) {
     throw error;
   }
 };
 
-const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
-  const { title, description, category, date, location, total_seats, price } =
-    payload;
-  const result = await pool.query(
-    `
-      UPDATE events
-      SET
-      title = COALESCE($1, title),
-      description = COALESCE($2, description),
-      category = COALESCE($3, category),
-      date = COALESCE($4, date),
-      location = COALESCE($5, location),
-      total_seats = COALESCE($6, total_seats),
-      price = COALESCE($7, price),
-      updated_at = NOW()
-      WHERE id = $8 RETURNING *
-      `,
-    // [name ?? null, password ?? null, age ?? null, is_active ?? null, id], // example
-    [
-      title ?? null,
-      description ?? null,
-      category ?? null,
-      date ?? null,
-      location ?? null,
-      total_seats ?? null,
-      price ?? null,
-      id,
-    ],
-  );
+// const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
+//   try {
+//     const { title, description, category, date, location, total_seats, price } =
+//       payload;
+//     const result = await pool.query(
+//       `
+//       UPDATE events
+//       SET
+//       title = COALESCE($1, title),
+//       description = COALESCE($2, description),
+//       category = COALESCE($3, category),
+//       date = COALESCE($4, date),
+//       location = COALESCE($5, location),
+//       total_seats = COALESCE($6, total_seats),
+//       price = COALESCE($7, price),
+//       updated_at = NOW()
+//       WHERE id = $8 RETURNING *
+//       `,
+//       // [name ?? null, password ?? null, age ?? null, is_active ?? null, id], // example
+//       [
+//         title ?? null,
+//         description ?? null,
+//         category ?? null,
+//         date ?? null,
+//         location ?? null,
+//         total_seats ?? null,
+//         price ?? null,
+//         id,
+//       ],
+//     );
 
-  return result;
+//     return result;
+//   } catch (error: any) {
+//     throw error;
+//   }
+// };
+
+const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    // 1. Lock the event row
+    const event = await client.query(
+      `SELECT id FROM events WHERE id = $1 FOR UPDATE`,
+      [id],
+    );
+
+    if (event.rowCount === 0) {
+      await client.query('COMMIT');
+      return event;
+    }
+
+    // 2. Allow only the permitted fields
+    const allowedFields: Record<string, string> = {
+      title: 'title',
+      description: 'description',
+      category: 'category',
+      date: 'date',
+      location: 'location',
+      total_seats: 'total_seats',
+      price: 'price',
+    };
+
+    const fields = Object.entries(payload).filter(
+      ([key, value]) => allowedFields[key] && value !== undefined,
+    );
+
+    // 3. At least one field is required
+    if (fields.length === 0) {
+      throw new AppError(400, 'At least one field is required!');
+    }
+
+    const values: any[] = [];
+    const setClauses: string[] = [];
+
+    // 4. Handle normal fields dynamically
+    for (const [key, value] of fields) {
+      if (key === 'total_seats') continue;
+
+      values.push(value);
+      setClauses.push(`${allowedFields[key]} = $${values.length}`);
+    }
+
+    // 5. Handle total_seats and available_seats
+    const totalSeats = fields.find(([key]) => key === 'total_seats');
+
+    if (totalSeats) {
+      const newTotal = totalSeats[1] as number;
+
+      if (!Number.isInteger(newTotal) || newTotal <= 0) {
+        throw new AppError(400, 'Invalid total seats!');
+      }
+
+      // Count confirmed tickets
+      const soldResult = await client.query(
+        `
+          SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+          FROM bookings
+          WHERE event_id = $1::INT
+          AND status = 'confirmed';
+        `,
+        [id],
+      );
+
+      const sold = Number(soldResult.rows[0].sold);
+
+      // Prevent total seats from going below sold tickets
+      if (newTotal < sold) {
+        throw new AppError(
+          400,
+          'Total seats cannot be less than confirmed tickets sold!',
+        );
+      }
+
+      values.push(newTotal);
+      const totalPlaceholder = `$${values.length}`;
+
+      values.push(sold);
+      const soldPlaceholder = `$${values.length}`;
+
+      setClauses.push(`total_seats = ${totalPlaceholder}`);
+
+      setClauses.push(
+        `available_seats = ${totalPlaceholder}::INT - ${soldPlaceholder}::INT`,
+      );
+    }
+
+    // 6. Update timestamp
+    setClauses.push('updated_at = NOW()');
+
+    // 7. Execute dynamic UPDATE query
+    values.push(id);
+
+    const result = await client.query(
+      `
+        UPDATE events
+        SET ${setClauses.join(', ')}
+        WHERE id = $${values.length}
+        RETURNING *
+      `,
+      values,
+    );
+
+    await client.query('COMMIT');
+
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 const deleteEventFromDB = async (id: string) => {
