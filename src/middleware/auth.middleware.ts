@@ -8,7 +8,7 @@ import sendResponse from '../utils/sendResponse';
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      console.log(roles);
+      // console.log(roles);
 
       // check if the token exist
       // verify token
@@ -16,8 +16,20 @@ const auth = (...roles: Role[]) => {
       // is the user status active
       // console.log(req.headers.authorization);
 
-      const token = req.headers.authorization;
-      if (!token) {
+      // ====== old code ======
+      // const token = req.headers.authorization;
+
+      // if (!token) {
+      //   return sendResponse(res, {
+      //     statusCode: 401,
+      //     success: false,
+      //     message: 'Unauthorized access',
+      //   });
+      // }
+
+      const authHeader = req.headers.authorization;
+
+      if (!authHeader) {
         return sendResponse(res, {
           statusCode: 401,
           success: false,
@@ -25,27 +37,53 @@ const auth = (...roles: Role[]) => {
         });
       }
 
+      let token: string = '';
+      if (authHeader.startsWith('Bearer ')) {
+        token = authHeader.split(' ')[1] as string;
+      } else {
+        token = authHeader as string;
+      }
+
       const decode = jwt.verify(
         token as string,
         config.jwt_secret,
       ) as JwtPayload;
 
-      console.log(decode);
+      // console.log(decode);
+
+      // ====== old code ======
+      // const user = await pool.query(
+      //   `
+      //   SELECT * FROM users WHERE email = $1
+      //   `,
+      //   [decode.email],
+      // );
 
       const user = await pool.query(
         `
-        SELECT * FROM users WHERE email = $1
+          SELECT id, email, role, is_active
+          FROM users
+          WHERE email = $1
         `,
         [decode.email],
       );
 
       // console.log(user.rows[0]);
 
+      // ====== old code ======
+      // if (user.rowCount === 0) {
+      //   return sendResponse(res, {
+      //     statusCode: 404,
+      //     success: false,
+      //     message: 'User not found',
+      //   });
+      // }
+
       if (user.rowCount === 0) {
         return sendResponse(res, {
-          statusCode: 404,
+          statusCode: 401,
           success: false,
-          message: 'User not found',
+          message: 'Unauthorized access',
         });
       }
 

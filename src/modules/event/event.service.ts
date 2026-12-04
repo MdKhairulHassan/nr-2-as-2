@@ -183,7 +183,11 @@ const getSingleEventFromDB = async (id: string) => {
 //   }
 // };
 
-const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
+const updateEventFromDB = async (
+  payload: Partial<IEvent>,
+  id: string,
+  userId: string,
+) => {
   // for multiple queries apply into a single transaction we must use pool.connect().
   const client = await pool.connect();
 
@@ -194,9 +198,13 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
 
     // 1. Lock the event row
     const event = await client.query(
-      `SELECT id FROM events WHERE id = $1 FOR UPDATE`,
+      `SELECT id, organizer_id FROM events WHERE id = $1 FOR UPDATE`,
       [id],
     );
+
+    if (event.rows[0].organizer_id !== userId) {
+      throw new AppError(403, 'Unauthorized access');
+    }
 
     if (event.rowCount === 0) {
       // COMMIT → after the work success then save.

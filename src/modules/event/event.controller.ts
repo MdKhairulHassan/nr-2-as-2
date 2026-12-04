@@ -115,6 +115,7 @@ const getSingleEvent = async (req: Request, res: Response) => {
 
 const updateSingleEvent = async (req: Request, res: Response) => {
   const { id } = req.params;
+  const userId = req?.user?.id;
 
   if (typeof id !== 'string' || !/^[1-9]\d*$/.test(id)) {
     return sendResponse(res, {
@@ -124,7 +125,7 @@ const updateSingleEvent = async (req: Request, res: Response) => {
     });
   }
 
-  const result = await eventService.updateEventFromDB(req.body, id);
+  const result = await eventService.updateEventFromDB(req.body, id, userId);
 
   if (result.rowCount === 0) {
     return sendResponse(res, {
