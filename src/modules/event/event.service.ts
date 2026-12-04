@@ -235,6 +235,14 @@ const updateEventFromDB = async (
     //   price: 'price'
     // }
 
+    const invalidFields = Object.keys(payload).filter(
+      key => !allowedFields[key],
+    );
+
+    if (invalidFields.length > 0) {
+      throw new AppError(400, `Invalid fields: ${invalidFields.join(', ')}`);
+    }
+
     const fields = Object.entries(payload).filter(
       ([key, value]) => allowedFields[key] && value !== undefined,
     );
