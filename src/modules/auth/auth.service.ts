@@ -31,6 +31,19 @@ const createUserIntoDB = async (payload: IUser) => {
   // }
 
   // =================================================
+  const allowedFields: Record<string, string> = {
+    name: 'name',
+    email: 'email',
+    password: 'password',
+    role: 'role',
+  };
+
+  const invalidFields = Object.keys(payload).filter(key => !allowedFields[key]);
+
+  if (invalidFields.length > 0) {
+    throw new AppError(400, `Invalid fields: ${invalidFields.join(', ')}`);
+  }
+
   // Runtime validation
   if (!name || !email || !password) {
     throw new AppError(400, 'Name, email and password are required.');
