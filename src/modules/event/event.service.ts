@@ -184,9 +184,12 @@ const getSingleEventFromDB = async (id: string) => {
 // };
 
 const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
+  // for multiple queries apply into a single transaction we must use pool.connect().
   const client = await pool.connect();
 
   try {
+    // BEGIN → Transaction start.
+
     await client.query('BEGIN');
 
     // 1. Lock the event row
@@ -196,6 +199,7 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
     );
 
     if (event.rowCount === 0) {
+      // COMMIT → after the work success then save.
       await client.query('COMMIT');
       return event;
     }
@@ -210,6 +214,18 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
       total_seats: 'total_seats',
       price: 'price',
     };
+    // commented for better understanding in the future:
+    // console.log(allowedFields)
+    // Output:
+    // {
+    //   title: 'title',
+    //   description: 'description',
+    //   category: 'category',
+    //   date: 'date',
+    //   location: 'location',
+    //   total_seats: 'total_seats',
+    //   price: 'price'
+    // }
 
     const fields = Object.entries(payload).filter(
       ([key, value]) => allowedFields[key] && value !== undefined,
@@ -230,6 +246,22 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
       values.push(value);
       setClauses.push(`${allowedFields[key]} = $${values.length}`);
     }
+    // commented for better understanding in the future:
+    // console.log(Object.entries(payload))
+    // Output:
+    // [
+    //   ['title', 'TypeScript Masterclass'],
+    //   ['total_seats', 60],
+    //   ['price', 2000]
+    // ]
+
+    // console.log(fields)
+    // Output:
+    // [
+    //   ['title', 'TypeScript Masterclass'],
+    //   ['total_seats', 60],
+    //   ['price', 2000]
+    // ]
 
     // 5. Handle total_seats and available_seats
     const totalSeats = fields.find(([key]) => key === 'total_seats');
@@ -241,6 +273,21 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
         throw new AppError(400, 'Invalid total seats!');
       }
 
+      // COUNT CONFIRMED TICKETS
+      // ==========================================
+      // from the bookings table, we are counting the
+      // total number of confirmed tickets for this event.
+
+      // SUM(tickets_booked):
+      // sum all confirmed booking tickets.
+
+      //
+      // COALESCE(..., 0):
+      // if there is no booking then it will return 0 instead of NULL.
+
+      // $1::INT:
+      // casting event ID as explicitly integer.
+
       // Count confirmed tickets
       const soldResult = await client.query(
         `
@@ -251,6 +298,17 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
         `,
         [id],
       );
+      // console.log(soldResult.rows)
+      //
+      // if 10 tickets confirmed ticket is sold:
+      // Output:
+      // [ { sold: '10' } ]
+      //
+      // if there is no booking:
+      // Output:
+      // [ { sold: '0' } ]
+      //
+      // PostgreSQL result of 'SUM()' can be 'string' here.
 
       const sold = Number(soldResult.rows[0].sold);
 
@@ -273,6 +331,15 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
       setClauses.push(
         `available_seats = ${totalPlaceholder}::INT - ${soldPlaceholder}::INT`,
       );
+      // commented for better understanding in the future:
+      // console.log(setClauses)
+      // Output:
+      // [
+      //   'title = $1',
+      //   'price = $2',
+      //   'total_seats = $3',
+      //   'available_seats = $3::INT - $4::INT'
+      // ]
     }
 
     // 6. Update timestamp
@@ -280,6 +347,23 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
 
     // 7. Execute dynamic UPDATE query
     values.push(id);
+    // commented for better understanding in the future:
+    // console.log(values)
+    // Output:
+    // [
+    //   'TypeScript Masterclass',
+    //   2000,
+    //   60,
+    //   10,
+    //   '1'
+    // ]
+    //
+    // here:
+    // $1 = title
+    // $2 = price
+    // $3 = newTotal
+    // $4 = sold
+    // $5 = event ID
 
     const result = await client.query(
       `
@@ -290,14 +374,58 @@ const updateEventFromDB = async (payload: Partial<IEvent>, id: string) => {
       `,
       values,
     );
+    //commented for better understanding in the future:
+    // =========================== ⩒ commented for understanding ⩒ ===========================
+    // Generated SQL:
+    // UPDATE events
+    // SET
+    //   title = $1,
+    //   price = $2,
+    //   total_seats = $3,
+    //   available_seats = $3::INT - $4::INT,
+    //   updated_at = NOW()
+    // WHERE id = $5
+    // RETURNING *
+    //
+    // Parameter values:
+    // [
+    //   'TypeScript Masterclass',
+    //   2000,
+    //   60,
+    //   10,
+    //   '1'
+    // ]
+    //
+    // RETURNING *:
+    // return updated row after entire update complete.
 
+    // console.log(result.rows)
+    // Output:
+    // [
+    //   {
+    //     id: 1,
+    //     title: 'TypeScript Masterclass',
+    //     description: 'Deep dive into enterprise TS patterns...',
+    //     category: 'tech',
+    //     total_seats: 60,
+    //     available_seats: 50,
+    //     price: '2000.00',
+    //     organizer_id: 1,
+    //     ...
+    //   }
+    // ]
+    // =========================== ^ commented for understanding ^ ===========================
+
+    // COMMIT → after the work success then save.
     await client.query('COMMIT');
 
     return result;
   } catch (error) {
+    // ROLLBACK → If error then cancel the transformation and no change will be executed
     await client.query('ROLLBACK');
     throw error;
   } finally {
+    // release() → transaction success or fail is not matter we need to return connection pool in the database. For this reason no connection will be leaked.
     client.release();
   }
 };

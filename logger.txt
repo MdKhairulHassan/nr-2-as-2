@@ -512,3 +512,15 @@ Method : PATCH | URL : /api/v1/events/1 | Time: 1796328557148
 Method : PATCH | URL : /api/v1/events/1 | Time: 1796328613459
 
 Method : PATCH | URL : /api/v1/events/1 | Time: 1796328711165
+
+Method : PATCH | URL : /api/v1/events/1 | Time: 1796402931962
+
+Method : PATCH | URL : /api/v1/events/6 | Time: 1796402946634
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796403236367
+
+Method : PATCH | URL : /api/v1/events/6 | Time: 1796403286312
+
+Method : PATCH | URL : /api/v1/events/1 | Time: 1796403329283
+
+Method : PATCH | URL : /api/v1/events/1 | Time: 1796403344468
