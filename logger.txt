@@ -810,3 +810,83 @@ Method : PATCH | URL : /api/v1/events/12 | Time: 1796470904467
 Method : PATCH | URL : /api/v1/events/12 | Time: 1796471809385
 
 Method : PATCH | URL : /api/v1/events/12 | Time: 1796471892920
+
+Method : DELETE | URL : /api/v1/events/12 | Time: 1796488065153
+
+Method : DELETE | URL : /api/v1/events/12 | Time: 1796488214149
+
+Method : POST | URL : /api/v1/events | Time: 1796488252704
+
+Method : POST | URL : /api/v1/events | Time: 1796488278094
+
+Method : POST | URL : /api/v1/events | Time: 1796488292488
+
+Method : POST | URL : /api/v1/events | Time: 1796488339703
+
+Method : POST | URL : /api/v1/events | Time: 1796488356050
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796490430784
+
+Method : POST | URL : /api/v1/bookings | Time: 1796490493415
+
+Method : DELETE | URL : /api/v1/events/13 | Time: 1796490580590
+
+Method : POST | URL : /api/v1/bookings | Time: 1796498660797
+
+Method : POST | URL : /api/v1/bookings | Time: 1796498838401
+
+Method : POST | URL : /api/v1/bookings | Time: 1796498875963
+
+Method : POST | URL : /api/v1/bookings | Time: 1796498884099
+
+Method : POST | URL : /api/v1/bookings | Time: 1796498894718
+
+Method : POST | URL : /api/v1/bookings | Time: 1796498899267
+
+Method : POST | URL : /api/v1/events | Time: 1796499461900
+
+Method : POST | URL : /api/v1/bookings | Time: 1796499493175
+
+Method : PATCH | URL : /api/v1/events/12 | Time: 1796499544300
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796499557164
+
+Method : PATCH | URL : /api/v1/events/12 | Time: 1796499590131
+
+Method : PATCH | URL : /api/v1/events/20 | Time: 1796499608532
+
+Method : PATCH | URL : /api/v1/events/20 | Time: 1796499625157
+
+Method : PATCH | URL : /api/v1/events/20 | Time: 1796499633211
+
+Method : PATCH | URL : /api/v1/events/20 | Time: 1796499646372
+
+Method : PATCH | URL : /api/v1/events/20 | Time: 1796499655249
+
+Method : PATCH | URL : /api/v1/events/20 | Time: 1796499661184
+
+Method : POST | URL : /api/v1/bookings | Time: 1796499681978
+
+Method : PATCH | URL : /api/v1/events/20 | Time: 1796499713305
+
+Method : POST | URL : /api/v1/bookings | Time: 1796499721213
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500288725
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796500364325
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500385239
+
+Method : POST | URL : /api/v1/events | Time: 1796500475149
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500531585
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500544845
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500784758
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500790579
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500802755
+
+Method : POST | URL : /api/v1/bookings | Time: 1796500832565
