@@ -7,3 +7,13 @@ export interface IEvent {
   total_seats?: number;
   price?: number;
 }
+
+// export const allowedFields: Record<string, string> = {
+//   title: 'title',
+//   description: 'description',
+//   category: 'category',
+//   date: 'date',
+//   location: 'location',
+//   total_seats: 'total_seats',
+//   price: 'price',
+// };

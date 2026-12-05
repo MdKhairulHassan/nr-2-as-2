@@ -1,4 +1,4 @@
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { eventService } from './event.service';
 import sendResponse from '../../utils/sendResponse';
 
@@ -50,8 +50,6 @@ const getSingleEvent = async (req: Request, res: Response) => {
   // try {
   const { id } = req.params; // req.params.id
 
-  const result = await eventService.getSingleEventFromDB(id as string);
-
   // Validate ID
   if (typeof id !== 'string' || !/^[1-9]\d*$/.test(id)) {
     return sendResponse(res, {
@@ -60,6 +58,8 @@ const getSingleEvent = async (req: Request, res: Response) => {
       message: 'Invalid event ID!',
     });
   }
+
+  const result = await eventService.getSingleEventFromDB(id as string);
 
   if (result.rowCount === 0) {
     return sendResponse(res, {
@@ -143,29 +143,64 @@ const updateSingleEvent = async (req: Request, res: Response) => {
   });
 };
 
-const deleteSingleEvent = async (req: Request, res: Response) => {
+// old code for bug example
+// const deleteSingleEvent = async (req: Request, res: Response) => {
+//   //   try {
+//   const { id } = req.params;
+//   const userId = req?.user?.id;
+
+//   const result = await eventService.deleteEventFromDB(
+//     id as string,
+//     String(userId),
+//   );
+//   // const result = await eventService.deleteEventFromDB(id as string); // old code
+
+//   if (result.rowCount === 0) {
+//     return sendResponse(res, {
+//       statusCode: 404,
+//       success: false,
+//       message: 'Event not found!',
+//     });
+//   }
+
+//   return sendResponse(res, {
+//     statusCode: 200,
+//     success: true,
+//     message: 'Event deleted successfully!!',
+//     data: null,
+//   });
+//   //   } catch (error: any) {
+//   //     return sendResponse(res, {
+//   //       statusCode: 500,
+//   //       success: false,
+//   //       message: error?.message,
+//   //       error: error,
+//   //     });
+//   //   }
+// };
+
+const deleteSingleEvent = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const { id } = req.params;
-    const result = await eventService.deleteEventFromDB(id as string);
+    const userId = req?.user?.id;
 
-    if (result.rowCount === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'Event not found!',
-      });
-    }
+    const result = await eventService.deleteEventFromDB(
+      id as string,
+      String(userId),
+    );
 
-    res.status(200).json({
+    return sendResponse(res, {
+      statusCode: 200,
       success: true,
-      message: 'Event deleted successfully!!',
+      message: 'Event deleted successfully',
       data: null,
     });
-  } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 

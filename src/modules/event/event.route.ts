@@ -13,6 +13,10 @@ router.patch(
   auth(USER_ROLE.organizer),
   eventController.updateSingleEvent,
 );
-router.delete('/:id', eventController.deleteSingleEvent);
+router.delete(
+  '/:id',
+  auth(USER_ROLE.organizer),
+  eventController.deleteSingleEvent,
+);
 
 export const eventRoute = router;

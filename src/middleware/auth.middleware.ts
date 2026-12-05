@@ -10,6 +10,7 @@ const auth = (...roles: Role[]) => {
     try {
       // console.log(roles);
 
+      // ====== comment for sequence maintenance ======
       // check if the token exist
       // verify token
       // check if the user exist
@@ -37,11 +38,24 @@ const auth = (...roles: Role[]) => {
         });
       }
 
-      let token: string = '';
-      if (authHeader.startsWith('Bearer ')) {
-        token = authHeader.split(' ')[1] as string;
-      } else {
-        token = authHeader as string;
+      // ====== old code ======
+      // let token: string = '';
+      // if (authHeader.startsWith('Bearer ')) {
+      //   token = authHeader.split(' ')[1] as string;
+      // } else {
+      //   token = authHeader as string;
+      // }
+
+      const token = authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : authHeader.trim();
+
+      if (!token) {
+        return sendResponse(res, {
+          statusCode: 401,
+          success: false,
+          message: 'Unauthorized access',
+        });
       }
 
       const decode = jwt.verify(
@@ -103,12 +117,34 @@ const auth = (...roles: Role[]) => {
         });
       }
 
-      req.user = decode;
+      // req.user = decode; // old code
+
+      req.user = {
+        ...decode,
+        id: user.rows[0].id,
+        email: user.rows[0].email,
+        role: user.rows[0].role,
+        is_active: user.rows[0].is_active,
+      };
 
       // console.log(req);
 
       next();
+
+      // ====== old code ======
+      // } catch (error) {
+      //   next(error);
+      // }
     } catch (error) {
+      // instanceof is a built-in operator that checks whether an object was created by a specific class or constructor function, returning true or false. It is important here to use because the object should create from jwt.jsonWebTokenError.
+      if (error instanceof jwt.JsonWebTokenError) {
+        return sendResponse(res, {
+          statusCode: 401,
+          success: false,
+          message: 'Invalid or expired token',
+        });
+      }
+
       next(error);
     }
   };

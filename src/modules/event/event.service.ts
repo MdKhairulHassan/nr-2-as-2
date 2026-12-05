@@ -446,14 +446,120 @@ const updateEventFromDB = async (
   }
 };
 
-const deleteEventFromDB = async (id: string) => {
-  const result = await pool.query(
-    `
-      DELETE FROM events WHERE id = $1
+// const deleteEventFromDB = async (id: string) => {
+//   const result = await pool.query(
+//     `
+//       DELETE FROM events WHERE id = $1
+//       `,
+//     [id],
+//   );
+//   return result;
+// };
+
+const deleteEventFromDB = async (id: string, userId: string) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    // 1. Find and lock the event
+    const event = await client.query(
+      `
+        SELECT id, organizer_id
+        FROM events
+        WHERE id = $1
+        FOR UPDATE
       `,
-    [id],
-  );
-  return result;
+      [id],
+    );
+
+    // 2. Check whether event exists
+    if (event.rowCount === 0) {
+      throw new AppError(404, 'Event not found!');
+    }
+
+    // 3. Check event ownership
+    if (String(event.rows[0].organizer_id) !== String(userId)) {
+      throw new AppError(403, 'Unauthorized access');
+    }
+
+    // 4. Check for confirmed bookings
+    // ------------------------------------------------------------
+    // SELECT 1
+    // → We do not need the value of any column from the 'bookings' table here.
+    // We only want to know whether a matching row exists.
+    //
+    // That is why I have used SELECT 1.
+    //
+    // SELECT 1 means that if a matching row is found, it will select a constant value of 1.
+    // EXISTS simply checks for the existence of a row.
+    //
+    // There is no need to use SELECT *.
+    //
+    // ------------------------------------------------------------
+    // // AND status = 'confirmed'
+    // → Adding another condition using AND.
+    //
+    // ------------------------------------------------------------
+    // AS has_confirmed_bookings
+    // → We are using 'AS' to assign an alias—or a new name—to the result column.
+    //
+    // The result of an 'EXISTS' operation will typically be either true or false.
+    //
+    // We are naming this result:
+    // has_confirmed_bookings
+    //
+    // This makes it easy to access from JavaScript:
+    //
+    // booking.rows[0].has_confirmed_bookings
+    //
+    const booking = await client.query(
+      `
+        SELECT EXISTS (
+          SELECT 1
+          FROM bookings
+          WHERE event_id = $1
+          AND status = 'confirmed'
+        ) AS has_confirmed_bookings
+      `,
+      [id],
+    );
+
+    if (booking.rows[0].has_confirmed_bookings) {
+      throw new AppError(
+        400,
+        'Cannot delete an event with confirmed bookings!',
+      );
+    }
+
+    // ------------------------------------------------------------
+    // 5. Delete the event
+    // If you omit the WHERE clause, all records in the 'events' table could be deleted!
+    // Therefore, the WHERE condition is extremely important.
+    //
+    // RETURNING id
+    // → After a DELETE operation, this returns the ID of the record that was deleted.
+    //
+    // The advantage of using RETURNING is that
+    // you can directly obtain the result of the delete operation.
+    const result = await client.query(
+      `
+        DELETE FROM events
+        WHERE id = $1
+        RETURNING id
+      `,
+      [id],
+    );
+
+    await client.query('COMMIT');
+
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 export const eventService = {
