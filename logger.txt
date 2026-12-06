@@ -890,3 +890,47 @@ Method : POST | URL : /api/v1/bookings | Time: 1796500790579
 Method : POST | URL : /api/v1/bookings | Time: 1796500802755
 
 Method : POST | URL : /api/v1/bookings | Time: 1796500832565
+
+Method : POST | URL : /api/v1/bookings | Time: 1796552688918
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796552854949
+
+Method : POST | URL : /api/v1/bookings | Time: 1796552880894
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796552893486
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796552898053
+
+Method : POST | URL : /api/v1/bookings | Time: 1796552917539
+
+Method : PATCH | URL : /api/v1/events/21 | Time: 1796552949280
+
+Method : PATCH | URL : /api/v1/events/21 | Time: 1796552965689
+
+Method : POST | URL : /api/v1/bookings | Time: 1796552987649
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553006133
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553015064
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553021338
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553095095
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553105862
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553118517
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553151660
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553158862
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553418591
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553440420
+
+Method : POST | URL : /api/v1/bookings | Time: 1796553461960
+
+Method : GET | URL : /api/v1/bookings | Time: 1796556568216
+
+Method : GET | URL : /api/v1/bookings | Time: 1796556595316
