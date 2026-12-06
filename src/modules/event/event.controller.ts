@@ -4,7 +4,16 @@ import sendResponse from '../../utils/sendResponse';
 
 const createEvent = async (req: Request, res: Response) => {
   // try {
-  const userId = req?.user?.id;
+  const userId = req.user?.id;
+
+  if (!userId) {
+    return sendResponse(res, {
+      statusCode: 401,
+      success: false,
+      message: 'Unauthorized access',
+    });
+  }
+
   const result = await eventService.createEventIntoDB(req.body, userId);
   sendResponse(res, {
     statusCode: 201,
