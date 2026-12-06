@@ -118,7 +118,6 @@ const createBookingEventIntoDB = async (
   }
 };
 
-
 const getBookingEventFromDB = async (userId: number) => {
   const result = await pool.query(
     `
@@ -146,8 +145,113 @@ const getBookingEventFromDB = async (userId: number) => {
   return result;
 };
 
+const cancelBookingEventFromDB = async (bookingId: string, userId: number) => {
+  // 1. Validate booking ID
+  if (!/^[1-9]\d*$/.test(bookingId)) {
+    throw new AppError(400, 'Invalid booking ID!');
+  }
+
+  const client = await pool.connect();
+
+  let transactionStarted = false;
+
+  try {
+    // 2. Start transaction
+    await client.query('BEGIN');
+    transactionStarted = true;
+
+    // 3. Find and lock booking + event
+    const bookingResult = await client.query(
+      `
+        SELECT
+          b.id,
+          b.event_id,
+          b.attendee_id,
+          b.tickets_booked,
+          b.total_price,
+          b.status,
+          b.created_at,
+          b.updated_at,
+          e.date AS event_date
+        FROM bookings AS b
+        INNER JOIN events AS e
+          ON b.event_id = e.id
+        WHERE b.id = $1
+        FOR UPDATE OF b, e
+      `,
+      [bookingId],
+    );
+
+    // 4. Check booking existence
+    if (bookingResult.rowCount === 0) {
+      throw new AppError(404, 'Booking not found!');
+    }
+
+    const booking = bookingResult.rows[0];
+
+    // 5. Check booking ownership
+    if (Number(booking.attendee_id) !== userId) {
+      throw new AppError(403, 'You are not allowed to cancel this booking!');
+    }
+
+    // 6. Check whether booking is already cancelled
+    if (booking.status === 'cancelled') {
+      throw new AppError(409, 'This booking has already been cancelled!');
+    }
+
+    // 7. Check whether the event has already started
+    if (new Date(booking.event_date).getTime() <= Date.now()) {
+      throw new AppError(
+        400,
+        'Cannot cancel booking after the event has started!',
+      );
+    }
+
+    // 8. Restore available seats
+    await client.query(
+      `
+        UPDATE events
+        SET
+          available_seats = available_seats + $1,
+          updated_at = NOW()
+        WHERE id = $2
+      `,
+      [booking.tickets_booked, booking.event_id],
+    );
+
+    // 9. Update booking status
+    const result = await client.query(
+      `
+        UPDATE bookings
+        SET
+          status = 'cancelled',
+          updated_at = NOW()
+        WHERE id = $1
+        RETURNING *
+      `,
+      [bookingId],
+    );
+
+    // 10. Commit transaction
+    await client.query('COMMIT');
+    transactionStarted = false;
+
+    return result;
+  } catch (error) {
+    // Rollback if transaction is still active
+    if (transactionStarted) {
+      await client.query('ROLLBACK');
+    }
+
+    throw error;
+  } finally {
+    // Always release connection
+    client.release();
+  }
+};
 
 export const bookingsEventService = {
   createBookingEventIntoDB,
   getBookingEventFromDB,
+  cancelBookingEventFromDB,
 };

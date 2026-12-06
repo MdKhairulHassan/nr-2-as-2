@@ -53,7 +53,51 @@ const getBookingsEvent = async (
   }
 };
 
+const cancelBookingsEvent = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const bookingId = req.params.id;
+    const userId = req.user?.id;
+
+    // Check authenticated user
+    if (!userId) {
+      return sendResponse(res, {
+        statusCode: 401,
+        success: false,
+        message: 'Unauthorized access',
+      });
+    }
+
+    // Check booking ID format
+    if (typeof bookingId !== 'string' || !/^[1-9]\d*$/.test(bookingId)) {
+      return sendResponse(res, {
+        statusCode: 400,
+        success: false,
+        message: 'Invalid booking ID!',
+      });
+    }
+
+    const result = await bookingsEventService.cancelBookingEventFromDB(
+      bookingId,
+      userId,
+    );
+
+    return sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: 'Booking cancelled successfully',
+      data: result.rows[0],
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const bookingsController = {
   createBookingsEvent,
   getBookingsEvent,
+  cancelBookingsEvent,
 };

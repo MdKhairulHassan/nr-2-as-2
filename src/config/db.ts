@@ -22,9 +22,9 @@ export const initDB = async () => {
 
       is_active BOOLEAN DEFAULT true,
 
-      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
-      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      updated_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
       );
       `);
 
@@ -40,7 +40,7 @@ export const initDB = async () => {
 
       category VARCHAR(255) NOT NULL,
 
-      date TIMESTAMP NOT NULL,
+      date TIMESTAMPTZ  NOT NULL,
 
       location TEXT NOT NULL,
 
@@ -50,9 +50,9 @@ export const initDB = async () => {
 
       price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
 
-      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
-      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      updated_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
       )
       `);
 
@@ -74,9 +74,9 @@ export const initDB = async () => {
         status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
           CHECK (status IN ('confirmed', 'cancelled')),
     
-        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     
-        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+        updated_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
       );
   `);
     console.log('Database connected!!');
