@@ -15,7 +15,17 @@ const createBookingEventIntoDB = async (
     !Number.isInteger(tickets_booked) ||
     tickets_booked <= 0
   ) {
-    throw new AppError(400, 'Invalid event ID or ticket quantity!');
+    // throw new AppError(400, 'Invalid event ID or ticket quantity!');
+    throw new AppError(400, 'Validation Error', [
+      {
+        field: 'event_id',
+        message: 'Must be a valid positive integer',
+      },
+      {
+        field: 'tickets_booked',
+        message: 'Must be at least 1',
+      },
+    ]);
   }
 
   const allowedFields: Record<string, string> = {
