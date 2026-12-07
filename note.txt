@@ -1,8 +1,0 @@
-UPDATE events
-SET
-    available_seats = $1 - (total_seats - available_seats),
-    total_seats = $1,
-    updated_at = NOW()
-WHERE id = $2
-AND $1 >= (total_seats - available_seats)
-RETURNING *;

@@ -14,10 +14,16 @@ import globalErrorHandler from './utils/globalErrorHandler';
 import cors from 'cors';
 const app: Application = express();
 
+// const corsOptions = {
+//   origin: ['http://localhost:3000', 'some_others_urls...', 'some_others_urls...'],
+//   optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
+// };
+
 const corsOptions = {
-  origin: ['http://localhost:3000', '', ''],
-  optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
+  origin: ['http://localhost:3000'],
+  optionsSuccessStatus: 200,
 };
+
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.text());
