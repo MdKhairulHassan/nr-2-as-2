@@ -1210,3 +1210,13 @@ Method : PATCH | URL : /api/v1/bookings/7/cancel | Time: 1796589707197
 Method : PATCH | URL : /api/v1/bookings/11/cancel | Time: 1796589759882
 
 Method : PATCH | URL : /api/v1/bookings/11/cancel | Time: 1796589768458
+
+Method : POST | URL : /api/v1/auth/login | Time: 1796639703879
+
+Method : POST | URL : /api/v1/bookings | Time: 1796639742721
+
+Method : POST | URL : /api/v1/bookings | Time: 1796639782244
+
+Method : POST | URL : /api/v1/bookings | Time: 1796639871175
+
+Method : POST | URL : /api/v1/bookings | Time: 1796639882776
