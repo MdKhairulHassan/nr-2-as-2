@@ -138,7 +138,7 @@ const loginUserIntoDB = async (payload: {
       // password: user.rows[0].password,
     };
 
-    const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
+    const token = jwt.sign(jwtPayload, config.jwt_secret, {
       expiresIn: config.jwt_expires_in,
     });
 
@@ -150,7 +150,7 @@ const loginUserIntoDB = async (payload: {
     delete user.rows[0].is_active;
     delete user.rows[0].created_at;
     delete user.rows[0].updated_at;
-    return { accessToken, user: user.rows[0] };
+    return { token, user: user.rows[0] };
   } catch (error: any) {
     throw error;
   }
