@@ -1,4 +1,4 @@
-# NR-2-AS-2 – Event Management & Ticket Booking API
+# v6xlabx9k-voidmatrix-72 – Event Management & Ticket Booking API
 
 A RESTful backend API for managing events and ticket bookings. Users can
 register as attendees or organizers, explore available events, create and manage
@@ -7,8 +7,10 @@ their own events, book tickets, view booking history, and cancel bookings.
 ## 🔗 Project Links
 
 - **Live API:** https://express-teal-beta-15.vercel.app
-- **GitHub Repository:** https://github.com/MdKhairulHassan/nr-2-as-2
-<!-- - **Interview Video:** https://youtu.be/your-interview-video-id -->
+- **GitHub Repository:**
+  https://github.com/MdKhairulHassan/v6xlabx9k-voidmatrix-72
+- **Interview Video:**
+  https://drive.google.com/file/d/1rn4gQgvtTZeLlPEOa6rbkc9-0kqlDa_M/view?usp=drive_link
 
 > Replace the example live API and interview video URLs with your actual links.
 
@@ -62,7 +64,7 @@ The application supports two user roles:
 ## 📁 Project Structure
 
 ```text
-nr-2-as-2/
+v6xlabx9k-voidmatrix-72/
 │
 ├── src/
 │   ├── config/
@@ -124,13 +126,13 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/MdKhairulHassan/nr-2-as-2.git
+git clone https://github.com/MdKhairulHassan/v6xlabx9k-voidmatrix-72.git
 ```
 
 ### 2. Navigate to the Project Directory
 
 ```bash
-cd nr-2-as-2
+cd v6xlabx9k-voidmatrix-72
 ```
 
 ### 3. Install Dependencies
@@ -151,7 +153,7 @@ Create a `.env` file inside the `src` directory.
 PORT=8000
 
 -example for production deployment:
-PORT=https://nr-2-as-2.vercel.app
+PORT=https://v6xlabx9k-voidmatrix-72.vercel.app
 
 -example for NeonDB database connection:
 DATABASE_URL=postgresql://username:password@host:5432/database_name?sslmode=require
@@ -1017,7 +1019,8 @@ Main fields:
 **Md Khairul Hassan**
 
 - Live API: https://express-teal-beta-15.vercel.app
-- Repository: https://github.com/MdKhairulHassan/nr-2-as-2
-- GitHub: https://github.com/MdKhairulHassan
+- Repository: https://github.com/MdKhairulHassan/v6xlabx9k-voidmatrix-72
+- Interview Video:
+  https://drive.google.com/file/d/1rn4gQgvtTZeLlPEOa6rbkc9-0kqlDa_M/view?usp=drive_link
 
 ---
