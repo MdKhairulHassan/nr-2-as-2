@@ -142,6 +142,10 @@ const loginUserIntoDB = async (payload: {
       expiresIn: config.jwt_expires_in,
     });
 
+    // const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
+    //   expiresIn: '7d',
+    // });
+
     delete user.rows[0].password;
     delete user.rows[0].is_active;
     delete user.rows[0].created_at;
