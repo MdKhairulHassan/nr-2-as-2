@@ -42,8 +42,8 @@ app.get('/', (req: Request, res: Response) => {
   // res.send('Hello World!');
   res.status(200).json({
     success: true,
-    message: 'this is root route',
-    author: 'PH',
+    message: 'this is root route, and the project is running successfully',
+    author: 'Khairul Hasan',
   });
 });
 
